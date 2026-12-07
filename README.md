@@ -91,8 +91,10 @@ print(model.generate("It was the", tok, max_new_tokens=120))
 | DecisionTree (Iris acc) | 94.7% | 97.4% |
 | MLP (Digits acc) | **99.1%** | — |
 
-**字符级 GPT**(3 层 / d=64 / 4 头,约 15 万参数,CPU 纯 NumPy):
-loss 从 ln(V)≈3.33 稳定下降至 ~1.0,能续写出符合语料风格的英文句子。
+**字符级 GPT**(3 层 / d=64 / 4 头 / 15.6 万参数,CPU 纯 NumPy,约 7.5 分钟训练 2500 步):
+loss 从 3.84 稳定下降至 **0.155**,续写示例如 `>>> It was the  universe.` /
+`>>> In the beginning  the Universe was created. ...`,能学到语料的句式与标点结构。
+完整日志见 `examples/05_output.txt`。
 
 ## Testing
 
@@ -109,13 +111,13 @@ pytest -q   # 17 passed
 
 > **MiniML — 纯 NumPy 从零实现机器学习库**([GitHub](https://github.com/Gerke1006/MiniML))
 > - 实现反向模式自动微分引擎(计算图/拓扑排序/广播梯度还原),支持任意组合的前向算子与链式法则反向传播;通过有限差分梯度检查(相对误差 < 1e-3)
-> - 基于自研 autograd 实现 MLP 与 4 层 Decoder-only Transformer(多头因果注意力、LayerNorm、残差、权重共享、Adam+梯度裁剪),CPU 上完成字符级语言模型训练,loss 3.33 → 1.0
+> - 基于自研 autograd 实现 MLP 与 3 层 Decoder-only Transformer(多头因果注意力、LayerNorm、残差、权重共享、Adam+梯度裁剪),CPU 纯 NumPy 完成字符级语言模型训练,loss 3.84 → 0.16
 > - 从零实现线性/逻辑回归、KNN、CART、K-Means(k-means++),在 Iris/Digits 等数据集上与 scikit-learn 精度持平(99%+),并配套 17 项单元测试
 
 英文版:
 > **MiniML — ML library from scratch in pure NumPy**
 > - Built a reverse-mode autodiff engine (computation graph, topological sort, broadcast-aware gradient reduction); verified against finite-difference gradients (<1e-3 rel. error)
-> - Implemented MLPs and a 4-layer decoder-only Transformer (causal multi-head attention, LayerNorm, residual connections, weight tying, Adam + grad clipping); trained a char-level LM on CPU, loss 3.33 → 1.0
+> - Implemented MLPs and a 3-layer decoder-only Transformer (causal multi-head attention, LayerNorm, residual connections, weight tying, Adam + grad clipping); trained a char-level LM on CPU in pure NumPy, loss 3.84 → 0.16
 > - Re-implemented Linear/Logistic Regression, KNN, CART, K-Means++ with accuracy on par with scikit-learn; covered by 17 unit tests
 
 ## 路线图 / Roadmap

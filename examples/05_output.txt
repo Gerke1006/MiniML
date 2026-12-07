@@ -1,0 +1,18 @@
+﻿语料 2294 字符,词表 44
+参数量: 156,012
+step     0  loss 3.8360
+step   500  loss 0.4121
+step  1000  loss 0.2378
+step  1500  loss 0.1885
+step  2000  loss 0.1795
+训练耗时 451.0s, loss: 3.836 → 0.155
+
+>>> It was the  universe.
+The unexamined life is not worth living.
+I think, therefore I thenpth of winter, I finally learned that withi
+
+>>> The ships  hung in the sky in much the samer.
+The world is a book nt the universe.
+The unexamineverse ince is the absuters of the 
+
+>>> In the beginning  the Universe was created. This has made lot of people very angry and ben widely regarded as a bad small pent thas made 
