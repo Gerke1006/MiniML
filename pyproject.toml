@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miniml"
+version = "0.1.0"
+description = "A machine learning library implemented from scratch in pure NumPy - from linear regression to a mini GPT."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "chengyuan-huang" }]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "scikit-learn>=1.4"]
+
+[tool.setuptools.packages.find]
+include = ["miniml*"]
