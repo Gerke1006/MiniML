@@ -58,7 +58,7 @@ turning textbook formulas into working code.
 ## 安装 / Install
 
 ```bash
-git clone https://github.com/<your-username>/MiniML.git
+git clone https://github.com/Gerke1006/MiniML.git
 cd MiniML
 pip install -e ".[dev]"
 ```
@@ -73,9 +73,9 @@ text = open("data/corpus.txt", encoding="utf-8").read()
 tok = CharTokenizer(text)
 data = np.array(tok.encode(text), dtype=np.int64)
 
-cfg = GPTConfig(vocab_size=tok.vsize, block_size=64, d_model=128, n_layer=4, n_head=4)
+cfg = GPTConfig(vocab_size=tok.vsize, block_size=48, d_model=64, n_layer=3, n_head=4)
 model = GPT(cfg, seed=42)
-fit_char(model, data, steps=3000, batch_size=32, lr=3e-3)
+fit_char(model, data, steps=2500, batch_size=16, lr=3e-3)
 print(model.generate("It was the", tok, max_new_tokens=120))
 ```
 
@@ -91,7 +91,7 @@ print(model.generate("It was the", tok, max_new_tokens=120))
 | DecisionTree (Iris acc) | 94.7% | 97.4% |
 | MLP (Digits acc) | **99.1%** | — |
 
-**字符级 GPT**(4 层 / d=128 / 4 头,约 20 万参数,CPU 纯 NumPy):
+**字符级 GPT**(3 层 / d=64 / 4 头,约 15 万参数,CPU 纯 NumPy):
 loss 从 ln(V)≈3.33 稳定下降至 ~1.0,能续写出符合语料风格的英文句子。
 
 ## Testing
@@ -107,7 +107,7 @@ pytest -q   # 17 passed
 
 ## 简历怎么写 / Resume bullets
 
-> **MiniML — 纯 NumPy 从零实现机器学习库**([GitHub](https://github.com/<your-username>/MiniML))
+> **MiniML — 纯 NumPy 从零实现机器学习库**([GitHub](https://github.com/Gerke1006/MiniML))
 > - 实现反向模式自动微分引擎(计算图/拓扑排序/广播梯度还原),支持任意组合的前向算子与链式法则反向传播;通过有限差分梯度检查(相对误差 < 1e-3)
 > - 基于自研 autograd 实现 MLP 与 4 层 Decoder-only Transformer(多头因果注意力、LayerNorm、残差、权重共享、Adam+梯度裁剪),CPU 上完成字符级语言模型训练,loss 3.33 → 1.0
 > - 从零实现线性/逻辑回归、KNN、CART、K-Means(k-means++),在 Iris/Digits 等数据集上与 scikit-learn 精度持平(99%+),并配套 17 项单元测试

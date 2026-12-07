@@ -9,7 +9,7 @@ description = "A machine learning library implemented from scratch in pure NumPy
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "chengyuan-huang" }]
+authors = [{ name = "Gerke1006" }]
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]

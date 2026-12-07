@@ -16,13 +16,13 @@ tok = CharTokenizer(text)
 data = np.array(tok.encode(text), dtype=np.int64)
 print(f"语料 {len(text)} 字符,词表 {tok.vsize}")
 
-cfg = GPTConfig(vocab_size=tok.vsize, block_size=64, d_model=128, n_layer=4, n_head=4)
+cfg = GPTConfig(vocab_size=tok.vsize, block_size=48, d_model=64, n_layer=3, n_head=4)
 model = GPT(cfg, seed=42)
 n_params = sum(int(np.prod(p.data.shape)) for p in model.parameters())
 print(f"参数量: {n_params:,}")
 
 t0 = time.time()
-curve = fit_char(model, data, steps=3000, batch_size=32, lr=3e-3, log_every=500, seed=0)
+curve = fit_char(model, data, steps=2500, batch_size=16, lr=3e-3, log_every=500, seed=0)
 print(f"训练耗时 {time.time() - t0:.1f}s, loss: {curve[0]:.3f} → {np.mean(curve[-100:]):.3f}")
 
 for prompt in ("It was the", "The ships", "In the beginning"):
