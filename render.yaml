@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: miniml-studio
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: .
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: "10000"

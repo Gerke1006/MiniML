@@ -76,7 +76,11 @@ python -m uvicorn webapp.server:app --port 8321
 # 打开 http://127.0.0.1:8321
 ```
 
-> 🌐 在线演示:_(部署后更新)_
+> 🌐 部署上线:仓库自带 `Dockerfile` 与 `render.yaml`,推送到 [Render](https://render.com)(免费档,选 Docker + root 目录即可)或任何支持 Docker 的平台(HF Spaces / Fly.io / 自己的服务器)即可获得公开 URL:
+>
+> ```bash
+> docker build -t miniml-studio . && docker run -p 8321:8000 miniml-studio
+> ```
 
 ## 快速上手 / Quickstart
 
