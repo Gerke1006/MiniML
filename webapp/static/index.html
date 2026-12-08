@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML Studio · 在线机器学习实验平台</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c2333; --border: #2d3748;
+    --text: #e6edf3; --muted: #8b949e; --accent: #4f8ff7; --accent2: #9d7cff;
+    --ok: #3fb950; --warn: #d29922;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", "Microsoft YaHei", sans-serif; min-height: 100vh; }
+  header { padding: 28px 32px 18px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(120deg, #0d1117 0%, #14213f 60%, #1a1040 100%); }
+  header h1 { font-size: 24px; font-weight: 700; }
+  header h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 13px; }
+  .wrap { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 20px 32px; max-width: 1400px; margin: 0 auto; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .panel h2 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+  select, input[type=file] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { width: 100%; margin-top: 18px; padding: 12px; font-size: 15px; font-weight: 600; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: opacity .2s, transform .1s; }
+  button:hover { opacity: .9; } button:active { transform: scale(.98); }
+  button:disabled { opacity: .4; cursor: wait; }
+  .params { display: none; } .params.show { display: block; }
+  .paramrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .paramrow input { flex: 1; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 8px; }
+  .status { margin-top: 14px; font-size: 13px; min-height: 20px; }
+  .status.err { color: var(--warn); } .status.ok { color: var(--ok); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card .k { font-size: 12px; color: var(--muted); }
+  .card .v { font-size: 30px; font-weight: 700; margin-top: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .viz { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+  .viz .panel { padding: 14px; }
+  .viz h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  canvas { width: 100%; border-radius: 8px; background: #0a0e14; display: block; }
+  .conf-table { border-collapse: collapse; margin: 0 auto; font-size: 12px; }
+  .conf-table td, .conf-table th { border: 1px solid var(--border); padding: 5px 9px; text-align: center; min-width: 34px; }
+  .conf-table th { color: var(--muted); font-weight: 500; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 0; font-size: 14px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; padding: 18px; }
+  .foot a { color: var(--accent); text-decoration: none; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .viz { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MiniML <span>Studio</span> · 在线机器学习实验平台</h1>
+  <p>所有模型均由纯 NumPy 从零实现(无 PyTorch/TensorFlow)——上传数据或选内置数据集,一键训练并可视化。</p>
+</header>
+
+<div class="wrap">
+  <!-- 左侧控制面板 -->
+  <div class="panel">
+    <h2>实验配置</h2>
+    <label>数据集</label>
+    <select id="dataset">
+      <option value="iris">Iris 鸢尾花(4维/3类)</option>
+      <option value="digits">Digits 手写数字(64维/10类)</option>
+      <option value="__upload__">上传 CSV(最后一列为标签)…</option>
+    </select>
+    <div id="uploadBox" style="display:none">
+      <label>CSV 文件</label>
+      <input type="file" id="file" accept=".csv">
+      <div class="status" id="upStatus"></div>
+    </div>
+
+    <label>模型(纯 NumPy 实现)</label>
+    <select id="model">
+      <option value="logistic">逻辑回归 (Softmax + L2)</option>
+      <option value="knn">K 近邻</option>
+      <option value="tree">CART 决策树</option>
+      <option value="mlp">MLP 多层感知机</option>
+      <option value="kmeans">K-Means 聚类</option>
+    </select>
+
+    <div class="params show" data-for="logistic">
+      <div class="paramrow">学习率 <input type="number" step="0.01" value="0.1" data-p="lr"></div>
+      <div class="paramrow">轮数 <input type="number" value="800" data-p="epochs"></div>
+    </div>
+    <div class="params" data-for="knn">
+      <div class="paramrow">K 值 <input type="number" value="5" data-p="k"></div>
+    </div>
+    <div class="params" data-for="tree">
+      <div class="paramrow">最大深度 <input type="number" value="6" data-p="depth"></div>
+    </div>
+    <div class="params" data-for="mlp">
+      <div class="paramrow">隐藏层(逗号分隔) <input type="text" value="64,32" data-p="hidden"></div>
+      <div class="paramrow">学习率 <input type="number" step="0.001" value="0.01" data-p="lr"></div>
+      <div class="paramrow">轮数 <input type="number" value="120" data-p="epochs"></div>
+    </div>
+    <div class="params" data-for="kmeans">
+      <div class="paramrow">簇数 <input type="number" value="3" data-p="clusters"></div>
+    </div>
+
+    <button id="go">开始训练</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- 右侧结果 -->
+  <div>
+    <div class="cards" id="cards" style="visibility:hidden">
+      <div class="card"><div class="k">测试集准确率</div><div class="v" id="m-acc">-</div></div>
+      <div class="card"><div class="k">训练集准确率</div><div class="v" id="m-tacc">-</div></div>
+      <div class="card"><div class="k">测试样本数</div><div class="v" id="m-n">-</div></div>
+    </div>
+    <div class="viz">
+      <div class="panel"><h3>决策边界(PCA 前两主成分平面)</h3><canvas id="boundary" width="640" height="420"></canvas></div>
+      <div>
+        <div class="panel" style="margin-bottom:14px"><h3>Loss 曲线</h3><canvas id="curve" width="420" height="180"></canvas></div>
+        <div class="panel"><h3>混淆矩阵(行=真实,列=预测)</h3><div id="conf"><div class="empty">尚未训练</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="foot">Powered by <a href="https://github.com/Gerke1006/MiniML">MiniML</a> — 纯 NumPy 从零实现的机器学习库</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = ["#4f8ff7","#3fb950","#d29922","#f778ba","#9d7cff","#ff7b72","#56d4dd","#e3b341","#7ee787","#79c0ff"];
+let uploadToken = null;
+
+$("#dataset").onchange = e => {
+  const up = e.target.value === "__upload__";
+  $("#uploadBox").style.display = up ? "block" : "none";
+};
+$("#model").onchange = e => {
+  document.querySelectorAll(".params").forEach(p => p.classList.toggle("show", p.dataset.for === e.target.value));
+};
+$("#file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("#upStatus").textContent = "上传中…"; $("#upStatus").className = "status";
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    const r = await fetch("/api/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "上传失败");
+    uploadToken = j.token;
+    $("#upStatus").textContent = `✓ ${j.n_samples} 样本 / ${j.n_features} 特征 / 类别 ${j.classes.join(",")}`;
+    $("#upStatus").className = "status ok";
+  } catch (err) { $("#upStatus").textContent = "✗ " + err.message; $("#upStatus").className = "status err"; }
+};
+
+$("#go").onclick = async () => {
+  const btn = $("#go"), st = $("#status");
+  const dsSel = $("#dataset").value;
+  if (dsSel === "__upload__") {
+    if (!uploadToken) { st.textContent = "请先上传 CSV 文件"; st.className = "status err"; return; }
+  }
+  const params = {};
+  const pane = document.querySelector(`.params[data-for="${$("#model").value}"]`);
+  pane.querySelectorAll("[data-p]").forEach(i => params[i.dataset.p] = i.value);
+  if (params.hidden) params.hidden = params.hidden.split(",").map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+
+  btn.disabled = true; st.textContent = "训练中(纯 NumPy,请稍候)…"; st.className = "status";
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/api/train", { method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ dataset: dsSel === "__upload__" ? uploadToken : dsSel, model: $("#model").value, params }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || "训练失败");
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    st.textContent = `✓ 完成,耗时 ${secs}s`; st.className = "status ok";
+    render(j);
+  } catch (err) { st.textContent = "✗ " + err.message; st.className = "status err"; }
+  btn.disabled = false;
+};
+
+function render(j) {
+  $("#cards").style.visibility = "visible";
+  if (j.model === "kmeans") {
+    $("#m-acc").textContent = j.metrics.inertia; $("#m-tacc").textContent = j.metrics.clusters; $("#m-n").textContent = "-";
+    document.querySelectorAll(".card .k")[0].textContent = "Inertia";
+    document.querySelectorAll(".card .k")[1].textContent = "簇数";
+    $("#conf").innerHTML = '<div class="empty">聚类任务无混淆矩阵</div>';
+  } else {
+    $("#m-acc").textContent = (j.metrics.accuracy * 100).toFixed(1) + "%";
+    $("#m-tacc").textContent = (j.metrics.train_acc * 100).toFixed(1) + "%";
+    $("#m-n").textContent = j.metrics.n_test;
+    renderConf(j.confusion);
+  }
+  drawCurve(j.curve);
+  drawBoundary(j.boundary, j.scatter);
+}
+
+function renderConf(c) {
+  let h = '<table class="conf-table"><tr><th></th>' + c.labels.map(l => `<th>${l}</th>`).join("") + "</tr>";
+  c.matrix.forEach((row, i) => {
+    const mx = Math.max(...row, 1);
+    h += `<tr><th>${c.labels[i]}</th>` + row.map(v =>
+      `<td style="background:${v ? `rgba(79,143,247,${0.15 + 0.75 * v / mx})` : 'transparent'}">${v}</td>`).join("") + "</tr>";
+  });
+  $("#conf").innerHTML = h + "</table>";
+}
+
+function drawCurve(curve) {
+  const cv = $("#curve"), ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!curve || curve.length < 2) {
+    ctx.fillStyle = "#8b949e"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("该模型无迭代 loss 曲线", cv.width / 2, cv.height / 2); return;
+  }
+  const W = cv.width, H = cv.height, pad = 34;
+  const max = Math.max(...curve), min = Math.min(...curve);
+  ctx.strokeStyle = "#2d3748"; ctx.beginPath(); ctx.rect(pad, 10, W - pad - 10, H - 30); ctx.stroke();
+  ctx.fillStyle = "#8b949e"; ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(max.toFixed(3), 4, 16); ctx.fillText(min.toFixed(3), 4, H - 20);
+  ctx.strokeStyle = "#4f8ff7"; ctx.lineWidth = 2; ctx.beginPath();
+  curve.forEach((v, i) => {
+    const x = pad + (W - pad - 10 - pad) * i / (curve.length - 1);
+    const y = 10 + (H - 40) * (1 - (v - min) / (max - min + 1e-9));
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function drawBoundary(b, scatter) {
+  const cv = $("#boundary"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = 30;
+  ctx.clearRect(0, 0, W, H);
+  if (!b) return;
+  const [u0, u1] = b.u, [v0, v1] = b.v, g = b.grid;
+  const cw = (W - 2 * pad) / g, ch = (H - 2 * pad) / g;
+  for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
+    const c = b.z[i][j];
+    ctx.fillStyle = b.cluster ? COLORS[c % COLORS.length] + "55" : COLORS[c % COLORS.length] + "30";
+    ctx.fillRect(pad + j * cw, H - pad - (i + 1) * ch, cw + 0.5, ch + 0.5);
+  }
+  scatter.points.forEach(([x, y, c]) => {
+    const px = pad + (x - u0) / (u1 - u0) * (W - 2 * pad);
+    const py = H - pad - (y - v0) / (v1 - v0) * (H - 2 * pad);
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, 7);
+    ctx.fillStyle = COLORS[c % COLORS.length]; ctx.fill();
+    ctx.strokeStyle = "#0d1117"; ctx.lineWidth = 1; ctx.stroke();
+  });
+  ctx.fillStyle = "#8b949e"; ctx.font = "11px sans-serif";
+  ctx.fillText("PC1", W / 2, H - 8); ctx.save(); ctx.translate(10, H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("PC2", 0, 0); ctx.restore();
+}
+</script>
+</body>
+</html>

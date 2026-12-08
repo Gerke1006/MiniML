@@ -63,6 +63,21 @@ cd MiniML
 pip install -e ".[dev]"
 ```
 
+## MiniML Studio — 在线实验平台(实际应用层)
+
+库本身之外,项目还包含一个**真实可用的 Web 应用** `webapp/`:
+浏览器里选内置数据集(Iris/Digits)或上传 CSV → 选模型(逻辑回归/KNN/决策树/MLP/K-Means)→
+一键训练 → 实时查看准确率、混淆矩阵、PCA 投影决策边界与 loss 曲线。
+所有推理均来自本库的纯 NumPy 实现,FastAPI 后端 + 零依赖 Canvas 前端。
+
+```bash
+pip install fastapi uvicorn
+python -m uvicorn webapp.server:app --port 8321
+# 打开 http://127.0.0.1:8321
+```
+
+> 🌐 在线演示:_(部署后更新)_
+
 ## 快速上手 / Quickstart
 
 ```python
@@ -113,12 +128,14 @@ pytest -q   # 17 passed
 > - 实现反向模式自动微分引擎(计算图/拓扑排序/广播梯度还原),支持任意组合的前向算子与链式法则反向传播;通过有限差分梯度检查(相对误差 < 1e-3)
 > - 基于自研 autograd 实现 MLP 与 3 层 Decoder-only Transformer(多头因果注意力、LayerNorm、残差、权重共享、Adam+梯度裁剪),CPU 纯 NumPy 完成字符级语言模型训练,loss 3.84 → 0.16
 > - 从零实现线性/逻辑回归、KNN、CART、K-Means(k-means++),在 Iris/Digits 等数据集上与 scikit-learn 精度持平(99%+),并配套 17 项单元测试
+> - 基于该库构建并上线全栈 Web 应用 MiniML Studio(FastAPI + REST API + Canvas 可视化):支持 CSV 上传、5 种模型在线训练、混淆矩阵与 PCA 决策边界实时渲染
 
 英文版:
 > **MiniML — ML library from scratch in pure NumPy**
 > - Built a reverse-mode autodiff engine (computation graph, topological sort, broadcast-aware gradient reduction); verified against finite-difference gradients (<1e-3 rel. error)
 > - Implemented MLPs and a 3-layer decoder-only Transformer (causal multi-head attention, LayerNorm, residual connections, weight tying, Adam + grad clipping); trained a char-level LM on CPU in pure NumPy, loss 3.84 → 0.16
 > - Re-implemented Linear/Logistic Regression, KNN, CART, K-Means++ with accuracy on par with scikit-learn; covered by 17 unit tests
+> - Built and deployed MiniML Studio, a full-stack web app (FastAPI + REST + Canvas visualization) on top of the library: CSV upload, online training of 5 models, live confusion matrix and PCA decision-boundary rendering
 
 ## 路线图 / Roadmap
 
